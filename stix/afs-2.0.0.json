@@ -1,0 +1,2143 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://center-for-threat-informed-defense.github.io/attack-flow/schema/attack-flow-bundle-schema.json",
+    "title": "Attack Flow Bundle",
+    "description": "A STIX 2.1 Bundle containing Attack Flow objects. This schema validates both the bundle structure and the Attack Flow extension SDOs.",
+    "type": "object",
+    "properties": {
+        "type": {
+            "type": "string",
+            "const": "bundle",
+            "description": "The type of this object, which MUST be the literal 'bundle'."
+        },
+        "id": {
+            "$ref": "#/$defs/bundle-identifier",
+            "description": "A unique identifier for this bundle."
+        },
+        "objects": {
+            "type": "array",
+            "description": "Specifies a set of one or more STIX Objects.",
+            "minItems": 1,
+            "items": {
+                "$ref": "#/$defs/stix-object"
+            },
+            "contains": {
+                "properties": {
+                    "type": {
+                        "const": "attack-flow"
+                    }
+                },
+                "required": [
+                    "type"
+                ]
+            },
+            "minContains": 1,
+            "maxContains": 1
+        }
+    },
+    "required": [
+        "type",
+        "id",
+        "objects"
+    ],
+    "additionalProperties": false,
+    "$defs": {
+        "identifier": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*--[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$",
+            "description": "A STIX identifier in the form type--UUID."
+        },
+        "bundle-identifier": {
+            "type": "string",
+            "pattern": "^bundle--[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+        },
+        "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$",
+            "description": "A timestamp in RFC 3339 format with UTC timezone."
+        },
+        "external-reference": {
+            "type": "object",
+            "properties": {
+                "source_name": {
+                    "type": "string",
+                    "description": "The name of the source."
+                },
+                "description": {
+                    "type": "string",
+                    "description": "A description of the external reference."
+                },
+                "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "A URL reference to the external source."
+                },
+                "hashes": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                },
+                "external_id": {
+                    "type": "string",
+                    "description": "An identifier for the external reference content."
+                }
+            },
+            "required": [
+                "source_name"
+            ],
+            "additionalProperties": false
+        },
+        "kill-chain-phase": {
+            "type": "object",
+            "properties": {
+                "kill_chain_name": {
+                    "type": "string",
+                    "description": "The name of the kill chain."
+                },
+                "phase_name": {
+                    "type": "string",
+                    "description": "The name of the phase in the kill chain."
+                }
+            },
+            "required": [
+                "kill_chain_name",
+                "phase_name"
+            ],
+            "additionalProperties": false
+        },
+        "granular-marking": {
+            "type": "object",
+            "properties": {
+                "lang": {
+                    "type": "string"
+                },
+                "marking_ref": {
+                    "$ref": "#/$defs/identifier"
+                },
+                "selectors": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "minItems": 1
+                }
+            },
+            "required": [
+                "selectors"
+            ],
+            "additionalProperties": false
+        },
+        "extension-definition-ref": {
+            "type": "object",
+            "properties": {
+                "extension_type": {
+                    "type": "string",
+                    "enum": [
+                        "new-sdo",
+                        "new-sco",
+                        "new-sro",
+                        "property-extension",
+                        "toplevel-property-extension"
+                    ]
+                }
+            },
+            "required": [
+                "extension_type"
+            ],
+            "additionalProperties": true
+        },
+        "stix-common-properties": {
+            "type": "object",
+            "properties": {
+                "type": {
+                    "type": "string"
+                },
+                "spec_version": {
+                    "type": "string",
+                    "const": "2.1"
+                },
+                "id": {
+                    "$ref": "#/$defs/identifier"
+                },
+                "created_by_ref": {
+                    "$ref": "#/$defs/identifier"
+                },
+                "created": {
+                    "$ref": "#/$defs/timestamp"
+                },
+                "modified": {
+                    "$ref": "#/$defs/timestamp"
+                },
+                "revoked": {
+                    "type": "boolean"
+                },
+                "labels": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "minItems": 1
+                },
+                "confidence": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                },
+                "lang": {
+                    "type": "string"
+                },
+                "external_references": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/external-reference"
+                    },
+                    "minItems": 1
+                },
+                "object_marking_refs": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/identifier"
+                    },
+                    "minItems": 1
+                },
+                "granular_markings": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/granular-marking"
+                    },
+                    "minItems": 1
+                },
+                "extensions": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "$ref": "#/$defs/extension-definition-ref"
+                    }
+                }
+            },
+            "required": [
+                "type",
+                "spec_version",
+                "id",
+                "created",
+                "modified"
+            ]
+        },
+        "stix-object": {
+            "oneOf": [
+                {
+                    "$ref": "#/$defs/attack-flow"
+                },
+                {
+                    "$ref": "#/$defs/attack-action"
+                },
+                {
+                    "$ref": "#/$defs/attack-asset"
+                },
+                {
+                    "$ref": "#/$defs/attack-condition"
+                },
+                {
+                    "$ref": "#/$defs/attack-operator"
+                },
+                {
+                    "$ref": "#/$defs/extension-definition"
+                },
+                {
+                    "$ref": "#/$defs/identity"
+                },
+                {
+                    "$ref": "#/$defs/marking-definition"
+                },
+                {
+                    "$ref": "#/$defs/relationship"
+                },
+                {
+                    "$ref": "#/$defs/attack-pattern"
+                },
+                {
+                    "$ref": "#/$defs/malware"
+                },
+                {
+                    "$ref": "#/$defs/tool"
+                },
+                {
+                    "$ref": "#/$defs/threat-actor"
+                },
+                {
+                    "$ref": "#/$defs/campaign"
+                },
+                {
+                    "$ref": "#/$defs/intrusion-set"
+                },
+                {
+                    "$ref": "#/$defs/infrastructure"
+                },
+                {
+                    "$ref": "#/$defs/indicator"
+                },
+                {
+                    "$ref": "#/$defs/observed-data"
+                },
+                {
+                    "$ref": "#/$defs/vulnerability"
+                },
+                {
+                    "$ref": "#/$defs/course-of-action"
+                },
+                {
+                    "$ref": "#/$defs/report"
+                },
+                {
+                    "$ref": "#/$defs/grouping"
+                },
+                {
+                    "$ref": "#/$defs/location"
+                },
+                {
+                    "$ref": "#/$defs/note"
+                },
+                {
+                    "$ref": "#/$defs/opinion"
+                },
+                {
+                    "$ref": "#/$defs/malware-analysis"
+                },
+                {
+                    "$ref": "#/$defs/sighting"
+                },
+                {
+                    "$ref": "#/$defs/process-sco"
+                },
+                {
+                    "$ref": "#/$defs/generic-sdo"
+                },
+                {
+                    "$ref": "#/$defs/generic-sco"
+                }
+            ]
+        },
+        "attack-flow": {
+            "allOf": [
+                {
+                    "$ref": "#/$defs/stix-common-properties"
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "type": {
+                            "const": "attack-flow"
+                        },
+                        "id": {
+                            "type": "string",
+                            "pattern": "^attack-flow--[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+                        },
+                        "name": {
+                            "type": "string",
+                            "description": "The name of the Attack Flow."
+                        },
+                        "description": {
+                            "type": "string",
+                            "description": "A description of the Attack Flow."
+                        },
+                        "scope": {
+                            "type": "string",
+                            "enum": [
+                                "incident",
+                                "campaign",
+                                "threat-actor",
+                                "malware",
+                                "other"
+                            ],
+                            "description": "Indicates what type of behavior the Attack Flow describes."
+                        },
+                        "start_refs": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/$defs/identifier"
+                            },
+                            "minItems": 1,
+                            "description": "References to the starting points of the flow."
+                        },
+                        "extensions": {
+                            "type": "object",
+                            "properties": {
+                                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                                    "type": "object",
+                                    "properties": {
+                                        "extension_type": {
+                                            "const": "new-sdo"
+                                        }
+                                    },
+                                    "required": [
+                                        "extension_type"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "id",
+                        "name",
+                        "start_refs",
+                        "extensions"
+                    ]
+                }
+            ],
+            "unevaluatedProperties": false
+        },
+        "attack-action": {
+            "allOf": [
+                {
+                    "$ref": "#/$defs/stix-common-properties"
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "type": {
+                            "const": "attack-action"
+                        },
+                        "id": {
+                            "type": "string",
+                            "pattern": "^attack-action--[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+                        },
+                        "name": {
+                            "type": "string",
+                            "description": "The name of the technique, or if a specific technique is not known, then the name of the tactic."
+                        },
+                        "tactic_id": {
+                            "type": "string",
+                            "description": "A tactic identifier or shortname that may reference an authoritative collection of tactics, e.g. ATT&CK."
+                        },
+                        "tactic_ref": {
+                            "$ref": "#/$defs/identifier",
+                            "description": "A reference to the tactic's STIX representation."
+                        },
+                        "technique_id": {
+                            "type": "string",
+                            "description": "A technique identifier or shortname that may reference an authoritative collection of techniques, e.g. ATT&CK."
+                        },
+                        "technique_ref": {
+                            "$ref": "#/$defs/identifier",
+                            "description": "A reference to the technique's STIX representation."
+                        },
+                        "description": {
+                            "type": "string",
+                            "description": "A description of the adversary behavior."
+                        },
+                        "execution_start": {
+                            "$ref": "#/$defs/timestamp",
+                            "description": "Timestamp when execution of this action began."
+                        },
+                        "execution_end": {
+                            "$ref": "#/$defs/timestamp",
+                            "description": "Timestamp when execution of this action ended."
+                        },
+                        "command_ref": {
+                            "$ref": "#/$defs/identifier",
+                            "description": "Reference to a STIX Process object describing command execution."
+                        },
+                        "asset_refs": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/$defs/identifier"
+                            },
+                            "minItems": 1,
+                            "description": "References to assets involved in this action."
+                        },
+                        "effect_refs": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/$defs/identifier"
+                            },
+                            "minItems": 1,
+                            "description": "References to the effects of this action."
+                        },
+                        "extensions": {
+                            "type": "object",
+                            "properties": {
+                                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                                    "type": "object",
+                                    "properties": {
+                                        "extension_type": {
+                                            "const": "new-sdo"
+                                        }
+                                    },
+                                    "required": [
+                                        "extension_type"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "id",
+                        "name",
+                        "extensions"
+                    ]
+                }
+            ],
+            "unevaluatedProperties": false
+        },
+        "attack-asset": {
+            "allOf": [
+                {
+                    "$ref": "#/$defs/stix-common-properties"
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "type": {
+                            "const": "attack-asset"
+                        },
+                        "id": {
+                            "type": "string",
+                            "pattern": "^attack-asset--[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+                        },
+                        "name": {
+                            "type": "string",
+                            "description": "The name of the asset."
+                        },
+                        "description": {
+                            "type": "string",
+                            "description": "A description of the asset."
+                        },
+                        "object_ref": {
+                            "$ref": "#/$defs/identifier",
+                            "description": "A reference to any STIX data object (SDO or SCO) that contains structured data about this asset."
+                        },
+                        "extensions": {
+                            "type": "object",
+                            "properties": {
+                                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                                    "type": "object",
+                                    "properties": {
+                                        "extension_type": {
+                                            "const": "new-sdo"
+                                        }
+                                    },
+                                    "required": [
+                                        "extension_type"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "id",
+                        "name",
+                        "extensions"
+                    ]
+                }
+            ],
+            "unevaluatedProperties": false
+        },
+        "attack-condition": {
+            "allOf": [
+                {
+                    "$ref": "#/$defs/stix-common-properties"
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "type": {
+                            "const": "attack-condition"
+                        },
+                        "id": {
+                            "type": "string",
+                            "pattern": "^attack-condition--[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+                        },
+                        "description": {
+                            "type": "string",
+                            "description": "The condition that is evaluated, usually based on the success or failure of the preceding action."
+                        },
+                        "pattern": {
+                            "type": "string",
+                            "description": "The detection pattern for this condition (experimental)."
+                        },
+                        "pattern_type": {
+                            "type": "string",
+                            "description": "The type of pattern used (e.g., stix, snort, yara)."
+                        },
+                        "pattern_version": {
+                            "type": "string",
+                            "description": "The version of the pattern language."
+                        },
+                        "on_true_refs": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/$defs/identifier"
+                            },
+                            "minItems": 1,
+                            "description": "References to objects to follow when the condition is true."
+                        },
+                        "on_false_refs": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/$defs/identifier"
+                            },
+                            "minItems": 1,
+                            "description": "References to objects to follow when the condition is false."
+                        },
+                        "extensions": {
+                            "type": "object",
+                            "properties": {
+                                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                                    "type": "object",
+                                    "properties": {
+                                        "extension_type": {
+                                            "const": "new-sdo"
+                                        }
+                                    },
+                                    "required": [
+                                        "extension_type"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "id",
+                        "description",
+                        "extensions"
+                    ]
+                }
+            ],
+            "unevaluatedProperties": false
+        },
+        "attack-operator": {
+            "allOf": [
+                {
+                    "$ref": "#/$defs/stix-common-properties"
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "type": {
+                            "const": "attack-operator"
+                        },
+                        "id": {
+                            "type": "string",
+                            "pattern": "^attack-operator--[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+                        },
+                        "operator": {
+                            "type": "string",
+                            "enum": [
+                                "AND",
+                                "OR"
+                            ],
+                            "description": "The logical operator to apply to the input references."
+                        },
+                        "effect_refs": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/$defs/identifier"
+                            },
+                            "minItems": 1,
+                            "description": "References to the effects produced when the operator's condition is met."
+                        },
+                        "extensions": {
+                            "type": "object",
+                            "properties": {
+                                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+                                    "type": "object",
+                                    "properties": {
+                                        "extension_type": {
+                                            "const": "new-sdo"
+                                        }
+                                    },
+                                    "required": [
+                                        "extension_type"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "id",
+                        "operator",
+                        "effect_refs",
+                        "extensions"
+                    ]
+                }
+            ],
+            "unevaluatedProperties": false
+        },
+        "extension-definition": {
+            "type": "object",
+            "properties": {
+                "type": {
+                    "const": "extension-definition"
+                },
+                "spec_version": {
+                    "const": "2.1"
+                },
+                "id": {
+                    "type": "string",
+                    "pattern": "^extension-definition--[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+                },
+                "created_by_ref": {
+                    "$ref": "#/$defs/identifier"
+                },
+                "created": {
+                    "$ref": "#/$defs/timestamp"
+                },
+                "modified": {
+                    "$ref": "#/$defs/timestamp"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "schema": {
+                    "type": "string",
+                    "format": "uri"
+                },
+                "version": {
+                    "type": "string"
+                },
+                "extension_types": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "enum": [
+                            "new-sdo",
+                            "new-sco",
+                            "new-sro",
+                            "property-extension",
+                            "toplevel-property-extension"
+                        ]
+                    },
+                    "minItems": 1
+                },
+                "extension_properties": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "minItems": 1
+                },
+                "external_references": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/external-reference"
+                    }
+                },
+                "object_marking_refs": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/identifier"
+                    }
+                },
+                "granular_markings": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/granular-marking"
+                    }
+                }
+            },
+            "required": [
+                "type",
+                "spec_version",
+                "id",
+                "created",
+                "modified",
+                "name",
+                "schema",
+                "version",
+                "extension_types"
+            ],
+            "additionalProperties": false
+        },
+        "identity": {
+            "allOf": [
+                {
+                    "$ref": "#/$defs/stix-common-properties"
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "type": {
+                            "const": "identity"
+                        },
+                        "id": {
+                            "type": "string",
+                            "pattern": "^identity--[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+                        },
+                        "name": {
+                            "type": "string"
+                        },
+                        "description": {
+                            "type": "string"
+                        },
+                        "roles": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "minItems": 1
+                        },
+                        "identity_class": {
+                            "type": "string",
+                            "enum": [
+                                "individual",
+                                "group",
+                                "system",
+                                "organization",
+                                "class",
+                                "unknown"
+                            ]
+                        },
+                        "sectors": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "minItems": 1
+                        },
+                        "contact_information": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "id",
+                        "name"
+                    ]
+                }
+            ],
+            "unevaluatedProperties": false
+        },
+        "marking-definition": {
+            "type": "object",
+            "properties": {
+                "type": {
+                    "const": "marking-definition"
+                },
+                "spec_version": {
+                    "const": "2.1"
+                },
+                "id": {
+                    "type": "string",
+                    "pattern": "^marking-definition--[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+                },
+                "created_by_ref": {
+                    "$ref": "#/$defs/identifier"
+                },
+                "created": {
+                    "$ref": "#/$defs/timestamp"
+                },
+                "external_references": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/external-reference"
+                    }
+                },
+                "object_marking_refs": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/identifier"
+                    }
+                },
+                "granular_markings": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/granular-marking"
+                    }
+                },
+                "extensions": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "$ref": "#/$defs/extension-definition-ref"
+                    }
+                },
+                "name": {
+                    "type": "string"
+                },
+                "definition_type": {
+                    "type": "string"
+                },
+                "definition": {
+                    "type": "object",
+                    "additionalProperties": true
+                }
+            },
+            "required": [
+                "type",
+                "spec_version",
+                "id",
+                "created"
+            ],
+            "additionalProperties": false
+        },
+        "relationship": {
+            "allOf": [
+                {
+                    "$ref": "#/$defs/stix-common-properties"
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "type": {
+                            "const": "relationship"
+                        },
+                        "id": {
+                            "type": "string",
+                            "pattern": "^relationship--[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+                        },
+                        "relationship_type": {
+                            "type": "string"
+                        },
+                        "description": {
+                            "type": "string"
+                        },
+                        "source_ref": {
+                            "$ref": "#/$defs/identifier"
+                        },
+                        "target_ref": {
+                            "$ref": "#/$defs/identifier"
+                        },
+                        "start_time": {
+                            "$ref": "#/$defs/timestamp"
+                        },
+                        "stop_time": {
+                            "$ref": "#/$defs/timestamp"
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "id",
+                        "relationship_type",
+                        "source_ref",
+                        "target_ref"
+                    ]
+                }
+            ],
+            "unevaluatedProperties": false
+        },
+        "sighting": {
+            "allOf": [
+                {
+                    "$ref": "#/$defs/stix-common-properties"
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "type": {
+                            "const": "sighting"
+                        },
+                        "id": {
+                            "type": "string",
+                            "pattern": "^sighting--[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+                        },
+                        "description": {
+                            "type": "string"
+                        },
+                        "first_seen": {
+                            "$ref": "#/$defs/timestamp"
+                        },
+                        "last_seen": {
+                            "$ref": "#/$defs/timestamp"
+                        },
+                        "count": {
+                            "type": "integer",
+                            "minimum": 0
+                        },
+                        "sighting_of_ref": {
+                            "$ref": "#/$defs/identifier"
+                        },
+                        "observed_data_refs": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/$defs/identifier"
+                            },
+                            "minItems": 1
+                        },
+                        "where_sighted_refs": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/$defs/identifier"
+                            },
+                            "minItems": 1
+                        },
+                        "summary": {
+                            "type": "boolean"
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "id",
+                        "sighting_of_ref"
+                    ]
+                }
+            ],
+            "unevaluatedProperties": false
+        },
+        "attack-pattern": {
+            "allOf": [
+                {
+                    "$ref": "#/$defs/stix-common-properties"
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "type": {
+                            "const": "attack-pattern"
+                        },
+                        "id": {
+                            "type": "string",
+                            "pattern": "^attack-pattern--[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+                        },
+                        "name": {
+                            "type": "string"
+                        },
+                        "description": {
+                            "type": "string"
+                        },
+                        "aliases": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "minItems": 1
+                        },
+                        "kill_chain_phases": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/$defs/kill-chain-phase"
+                            },
+                            "minItems": 1
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "id",
+                        "name"
+                    ]
+                }
+            ],
+            "unevaluatedProperties": false
+        },
+        "malware": {
+            "allOf": [
+                {
+                    "$ref": "#/$defs/stix-common-properties"
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "type": {
+                            "const": "malware"
+                        },
+                        "id": {
+                            "type": "string",
+                            "pattern": "^malware--[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+                        },
+                        "name": {
+                            "type": "string"
+                        },
+                        "description": {
+                            "type": "string"
+                        },
+                        "malware_types": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "minItems": 1
+                        },
+                        "is_family": {
+                            "type": "boolean"
+                        },
+                        "aliases": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "minItems": 1
+                        },
+                        "kill_chain_phases": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/$defs/kill-chain-phase"
+                            },
+                            "minItems": 1
+                        },
+                        "first_seen": {
+                            "$ref": "#/$defs/timestamp"
+                        },
+                        "last_seen": {
+                            "$ref": "#/$defs/timestamp"
+                        },
+                        "operating_system_refs": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/$defs/identifier"
+                            },
+                            "minItems": 1
+                        },
+                        "architecture_execution_envs": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "minItems": 1
+                        },
+                        "implementation_languages": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "minItems": 1
+                        },
+                        "capabilities": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "minItems": 1
+                        },
+                        "sample_refs": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/$defs/identifier"
+                            },
+                            "minItems": 1
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "id",
+                        "is_family"
+                    ]
+                }
+            ],
+            "unevaluatedProperties": false
+        },
+        "tool": {
+            "allOf": [
+                {
+                    "$ref": "#/$defs/stix-common-properties"
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "type": {
+                            "const": "tool"
+                        },
+                        "id": {
+                            "type": "string",
+                            "pattern": "^tool--[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+                        },
+                        "name": {
+                            "type": "string"
+                        },
+                        "description": {
+                            "type": "string"
+                        },
+                        "tool_types": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "minItems": 1
+                        },
+                        "aliases": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "minItems": 1
+                        },
+                        "kill_chain_phases": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/$defs/kill-chain-phase"
+                            },
+                            "minItems": 1
+                        },
+                        "tool_version": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "id",
+                        "name"
+                    ]
+                }
+            ],
+            "unevaluatedProperties": false
+        },
+        "threat-actor": {
+            "allOf": [
+                {
+                    "$ref": "#/$defs/stix-common-properties"
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "type": {
+                            "const": "threat-actor"
+                        },
+                        "id": {
+                            "type": "string",
+                            "pattern": "^threat-actor--[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+                        },
+                        "name": {
+                            "type": "string"
+                        },
+                        "description": {
+                            "type": "string"
+                        },
+                        "threat_actor_types": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "minItems": 1
+                        },
+                        "aliases": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "minItems": 1
+                        },
+                        "first_seen": {
+                            "$ref": "#/$defs/timestamp"
+                        },
+                        "last_seen": {
+                            "$ref": "#/$defs/timestamp"
+                        },
+                        "roles": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "minItems": 1
+                        },
+                        "goals": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "minItems": 1
+                        },
+                        "sophistication": {
+                            "type": "string"
+                        },
+                        "resource_level": {
+                            "type": "string"
+                        },
+                        "primary_motivation": {
+                            "type": "string"
+                        },
+                        "secondary_motivations": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "minItems": 1
+                        },
+                        "personal_motivations": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "minItems": 1
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "id",
+                        "name"
+                    ]
+                }
+            ],
+            "unevaluatedProperties": false
+        },
+        "campaign": {
+            "allOf": [
+                {
+                    "$ref": "#/$defs/stix-common-properties"
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "type": {
+                            "const": "campaign"
+                        },
+                        "id": {
+                            "type": "string",
+                            "pattern": "^campaign--[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+                        },
+                        "name": {
+                            "type": "string"
+                        },
+                        "description": {
+                            "type": "string"
+                        },
+                        "aliases": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "minItems": 1
+                        },
+                        "first_seen": {
+                            "$ref": "#/$defs/timestamp"
+                        },
+                        "last_seen": {
+                            "$ref": "#/$defs/timestamp"
+                        },
+                        "objective": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "id",
+                        "name"
+                    ]
+                }
+            ],
+            "unevaluatedProperties": false
+        },
+        "intrusion-set": {
+            "allOf": [
+                {
+                    "$ref": "#/$defs/stix-common-properties"
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "type": {
+                            "const": "intrusion-set"
+                        },
+                        "id": {
+                            "type": "string",
+                            "pattern": "^intrusion-set--[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+                        },
+                        "name": {
+                            "type": "string"
+                        },
+                        "description": {
+                            "type": "string"
+                        },
+                        "aliases": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "minItems": 1
+                        },
+                        "first_seen": {
+                            "$ref": "#/$defs/timestamp"
+                        },
+                        "last_seen": {
+                            "$ref": "#/$defs/timestamp"
+                        },
+                        "goals": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "minItems": 1
+                        },
+                        "resource_level": {
+                            "type": "string"
+                        },
+                        "primary_motivation": {
+                            "type": "string"
+                        },
+                        "secondary_motivations": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "minItems": 1
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "id",
+                        "name"
+                    ]
+                }
+            ],
+            "unevaluatedProperties": false
+        },
+        "infrastructure": {
+            "allOf": [
+                {
+                    "$ref": "#/$defs/stix-common-properties"
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "type": {
+                            "const": "infrastructure"
+                        },
+                        "id": {
+                            "type": "string",
+                            "pattern": "^infrastructure--[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+                        },
+                        "name": {
+                            "type": "string"
+                        },
+                        "description": {
+                            "type": "string"
+                        },
+                        "infrastructure_types": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "minItems": 1
+                        },
+                        "aliases": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "minItems": 1
+                        },
+                        "kill_chain_phases": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/$defs/kill-chain-phase"
+                            },
+                            "minItems": 1
+                        },
+                        "first_seen": {
+                            "$ref": "#/$defs/timestamp"
+                        },
+                        "last_seen": {
+                            "$ref": "#/$defs/timestamp"
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "id",
+                        "name"
+                    ]
+                }
+            ],
+            "unevaluatedProperties": false
+        },
+        "indicator": {
+            "allOf": [
+                {
+                    "$ref": "#/$defs/stix-common-properties"
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "type": {
+                            "const": "indicator"
+                        },
+                        "id": {
+                            "type": "string",
+                            "pattern": "^indicator--[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+                        },
+                        "name": {
+                            "type": "string"
+                        },
+                        "description": {
+                            "type": "string"
+                        },
+                        "indicator_types": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "minItems": 1
+                        },
+                        "pattern": {
+                            "type": "string"
+                        },
+                        "pattern_type": {
+                            "type": "string"
+                        },
+                        "pattern_version": {
+                            "type": "string"
+                        },
+                        "valid_from": {
+                            "$ref": "#/$defs/timestamp"
+                        },
+                        "valid_until": {
+                            "$ref": "#/$defs/timestamp"
+                        },
+                        "kill_chain_phases": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/$defs/kill-chain-phase"
+                            },
+                            "minItems": 1
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "id",
+                        "pattern",
+                        "pattern_type",
+                        "valid_from"
+                    ]
+                }
+            ],
+            "unevaluatedProperties": false
+        },
+        "observed-data": {
+            "allOf": [
+                {
+                    "$ref": "#/$defs/stix-common-properties"
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "type": {
+                            "const": "observed-data"
+                        },
+                        "id": {
+                            "type": "string",
+                            "pattern": "^observed-data--[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+                        },
+                        "first_observed": {
+                            "$ref": "#/$defs/timestamp"
+                        },
+                        "last_observed": {
+                            "$ref": "#/$defs/timestamp"
+                        },
+                        "number_observed": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "object_refs": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/$defs/identifier"
+                            },
+                            "minItems": 1
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "id",
+                        "first_observed",
+                        "last_observed",
+                        "number_observed"
+                    ]
+                }
+            ],
+            "unevaluatedProperties": false
+        },
+        "vulnerability": {
+            "allOf": [
+                {
+                    "$ref": "#/$defs/stix-common-properties"
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "type": {
+                            "const": "vulnerability"
+                        },
+                        "id": {
+                            "type": "string",
+                            "pattern": "^vulnerability--[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+                        },
+                        "name": {
+                            "type": "string"
+                        },
+                        "description": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "id",
+                        "name"
+                    ]
+                }
+            ],
+            "unevaluatedProperties": false
+        },
+        "course-of-action": {
+            "allOf": [
+                {
+                    "$ref": "#/$defs/stix-common-properties"
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "type": {
+                            "const": "course-of-action"
+                        },
+                        "id": {
+                            "type": "string",
+                            "pattern": "^course-of-action--[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+                        },
+                        "name": {
+                            "type": "string"
+                        },
+                        "description": {
+                            "type": "string"
+                        },
+                        "action_type": {
+                            "type": "string"
+                        },
+                        "os_execution_envs": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "minItems": 1
+                        },
+                        "action_bin": {
+                            "type": "string"
+                        },
+                        "action_reference": {
+                            "$ref": "#/$defs/external-reference"
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "id",
+                        "name"
+                    ]
+                }
+            ],
+            "unevaluatedProperties": false
+        },
+        "report": {
+            "allOf": [
+                {
+                    "$ref": "#/$defs/stix-common-properties"
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "type": {
+                            "const": "report"
+                        },
+                        "id": {
+                            "type": "string",
+                            "pattern": "^report--[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+                        },
+                        "name": {
+                            "type": "string"
+                        },
+                        "description": {
+                            "type": "string"
+                        },
+                        "report_types": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "minItems": 1
+                        },
+                        "published": {
+                            "$ref": "#/$defs/timestamp"
+                        },
+                        "object_refs": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/$defs/identifier"
+                            },
+                            "minItems": 1
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "id",
+                        "name",
+                        "published",
+                        "object_refs"
+                    ]
+                }
+            ],
+            "unevaluatedProperties": false
+        },
+        "grouping": {
+            "allOf": [
+                {
+                    "$ref": "#/$defs/stix-common-properties"
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "type": {
+                            "const": "grouping"
+                        },
+                        "id": {
+                            "type": "string",
+                            "pattern": "^grouping--[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+                        },
+                        "name": {
+                            "type": "string"
+                        },
+                        "description": {
+                            "type": "string"
+                        },
+                        "context": {
+                            "type": "string"
+                        },
+                        "object_refs": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/$defs/identifier"
+                            },
+                            "minItems": 1
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "id",
+                        "context",
+                        "object_refs"
+                    ]
+                }
+            ],
+            "unevaluatedProperties": false
+        },
+        "location": {
+            "allOf": [
+                {
+                    "$ref": "#/$defs/stix-common-properties"
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "type": {
+                            "const": "location"
+                        },
+                        "id": {
+                            "type": "string",
+                            "pattern": "^location--[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+                        },
+                        "name": {
+                            "type": "string"
+                        },
+                        "description": {
+                            "type": "string"
+                        },
+                        "latitude": {
+                            "type": "number",
+                            "minimum": -90,
+                            "maximum": 90
+                        },
+                        "longitude": {
+                            "type": "number",
+                            "minimum": -180,
+                            "maximum": 180
+                        },
+                        "precision": {
+                            "type": "number"
+                        },
+                        "region": {
+                            "type": "string"
+                        },
+                        "country": {
+                            "type": "string"
+                        },
+                        "administrative_area": {
+                            "type": "string"
+                        },
+                        "city": {
+                            "type": "string"
+                        },
+                        "street_address": {
+                            "type": "string"
+                        },
+                        "postal_code": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "id"
+                    ]
+                }
+            ],
+            "unevaluatedProperties": false
+        },
+        "note": {
+            "allOf": [
+                {
+                    "$ref": "#/$defs/stix-common-properties"
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "type": {
+                            "const": "note"
+                        },
+                        "id": {
+                            "type": "string",
+                            "pattern": "^note--[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+                        },
+                        "abstract": {
+                            "type": "string"
+                        },
+                        "content": {
+                            "type": "string"
+                        },
+                        "authors": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "minItems": 1
+                        },
+                        "object_refs": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/$defs/identifier"
+                            },
+                            "minItems": 1
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "id",
+                        "content",
+                        "object_refs"
+                    ]
+                }
+            ],
+            "unevaluatedProperties": false
+        },
+        "opinion": {
+            "allOf": [
+                {
+                    "$ref": "#/$defs/stix-common-properties"
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "type": {
+                            "const": "opinion"
+                        },
+                        "id": {
+                            "type": "string",
+                            "pattern": "^opinion--[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+                        },
+                        "explanation": {
+                            "type": "string"
+                        },
+                        "authors": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "minItems": 1
+                        },
+                        "opinion": {
+                            "type": "string",
+                            "enum": [
+                                "strongly-disagree",
+                                "disagree",
+                                "neutral",
+                                "agree",
+                                "strongly-agree"
+                            ]
+                        },
+                        "object_refs": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/$defs/identifier"
+                            },
+                            "minItems": 1
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "id",
+                        "opinion",
+                        "object_refs"
+                    ]
+                }
+            ],
+            "unevaluatedProperties": false
+        },
+        "malware-analysis": {
+            "allOf": [
+                {
+                    "$ref": "#/$defs/stix-common-properties"
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "type": {
+                            "const": "malware-analysis"
+                        },
+                        "id": {
+                            "type": "string",
+                            "pattern": "^malware-analysis--[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+                        },
+                        "product": {
+                            "type": "string"
+                        },
+                        "version": {
+                            "type": "string"
+                        },
+                        "host_vm_ref": {
+                            "$ref": "#/$defs/identifier"
+                        },
+                        "operating_system_ref": {
+                            "$ref": "#/$defs/identifier"
+                        },
+                        "installed_software_refs": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/$defs/identifier"
+                            },
+                            "minItems": 1
+                        },
+                        "configuration_version": {
+                            "type": "string"
+                        },
+                        "modules": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "minItems": 1
+                        },
+                        "analysis_engine_version": {
+                            "type": "string"
+                        },
+                        "analysis_definition_version": {
+                            "type": "string"
+                        },
+                        "submitted": {
+                            "$ref": "#/$defs/timestamp"
+                        },
+                        "analysis_started": {
+                            "$ref": "#/$defs/timestamp"
+                        },
+                        "analysis_ended": {
+                            "$ref": "#/$defs/timestamp"
+                        },
+                        "result_name": {
+                            "type": "string"
+                        },
+                        "result": {
+                            "type": "string",
+                            "enum": [
+                                "malicious",
+                                "suspicious",
+                                "benign",
+                                "unknown"
+                            ]
+                        },
+                        "analysis_sco_refs": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/$defs/identifier"
+                            },
+                            "minItems": 1
+                        },
+                        "sample_ref": {
+                            "$ref": "#/$defs/identifier"
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "id",
+                        "product"
+                    ]
+                }
+            ],
+            "unevaluatedProperties": false
+        },
+        "process-sco": {
+            "type": "object",
+            "properties": {
+                "type": {
+                    "const": "process"
+                },
+                "spec_version": {
+                    "const": "2.1"
+                },
+                "id": {
+                    "type": "string",
+                    "pattern": "^process--[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+                },
+                "is_hidden": {
+                    "type": "boolean"
+                },
+                "pid": {
+                    "type": "integer"
+                },
+                "created_time": {
+                    "$ref": "#/$defs/timestamp"
+                },
+                "cwd": {
+                    "type": "string"
+                },
+                "command_line": {
+                    "type": "string"
+                },
+                "environment_variables": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                },
+                "opened_connection_refs": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/identifier"
+                    },
+                    "minItems": 1
+                },
+                "creator_user_ref": {
+                    "$ref": "#/$defs/identifier"
+                },
+                "image_ref": {
+                    "$ref": "#/$defs/identifier"
+                },
+                "parent_ref": {
+                    "$ref": "#/$defs/identifier"
+                },
+                "child_refs": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/identifier"
+                    },
+                    "minItems": 1
+                },
+                "extensions": {
+                    "type": "object",
+                    "additionalProperties": true
+                },
+                "object_marking_refs": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/identifier"
+                    }
+                },
+                "granular_markings": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/granular-marking"
+                    }
+                },
+                "defanged": {
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "type",
+                "id"
+            ],
+            "additionalProperties": false
+        },
+        "generic-sdo": {
+            "description": "Fallback for SDOs not explicitly defined (custom SDOs or MITRE extensions like x-mitre-tactic)",
+            "allOf": [
+                {
+                    "$ref": "#/$defs/stix-common-properties"
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "type": {
+                            "type": "string",
+                            "pattern": "^x-[a-z0-9-]+$"
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "id"
+                    ]
+                }
+            ],
+            "unevaluatedProperties": true
+        },
+        "generic-sco": {
+            "description": "Fallback for SCOs not explicitly defined",
+            "type": "object",
+            "properties": {
+                "type": {
+                    "type": "string",
+                    "enum": [
+                        "artifact",
+                        "autonomous-system",
+                        "directory",
+                        "domain-name",
+                        "email-addr",
+                        "email-message",
+                        "file",
+                        "ipv4-addr",
+                        "ipv6-addr",
+                        "mac-addr",
+                        "mutex",
+                        "network-traffic",
+                        "software",
+                        "url",
+                        "user-account",
+                        "windows-registry-key",
+                        "x509-certificate"
+                    ]
+                },
+                "spec_version": {
+                    "const": "2.1"
+                },
+                "id": {
+                    "$ref": "#/$defs/identifier"
+                },
+                "object_marking_refs": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/identifier"
+                    }
+                },
+                "granular_markings": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/granular-marking"
+                    }
+                },
+                "defanged": {
+                    "type": "boolean"
+                },
+                "extensions": {
+                    "type": "object",
+                    "additionalProperties": true
+                }
+            },
+            "required": [
+                "type",
+                "id"
+            ],
+            "additionalProperties": true
+        }
+    }
+}
